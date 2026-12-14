@@ -193,6 +193,11 @@ footer{color:var(--mute);font-size:13px;padding:0 0 32px}
 .opts.long{grid-template-columns:1fr}
 .opts.long .opt{font-size:15px;line-height:1.5;align-items:flex-start;padding:12px 14px}
 .opts.long .opt .k{margin-top:2px}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.parts button{border:2px solid var(--line);background:var(--paper);border-radius:14px;padding:8px 6px;min-height:52px;font-weight:700;line-height:1.2}
+.parts button small{display:block;font-weight:500;font-size:12.5px;color:var(--mute)}
+.parts button.on{border-color:var(--sun);background:var(--sunbg);color:var(--sunk)}
+.parts button.on small{color:var(--sunk)}
 .toggle{border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:42px;font-weight:600;font-size:14px}
 .toggle.on{border-color:var(--sun);background:var(--sunbg);color:var(--sunk)}
 @media (max-width:520px){#h-cont{display:none}.topbtns{position:absolute;top:18px;right:16px;margin:0}.hbtn.ghost{padding:6px 12px;min-height:38px;font-size:14px;background:rgba(0,0,0,.18)}.hero h1{font-size:28px}.hero p{font-size:14px;max-width:none;padding-right:4px}
@@ -237,7 +242,7 @@ footer{color:var(--mute);font-size:13px;padding:0 0 32px}
     <div class="next" id="next"></div>
 
     <div class="group">
-      <div class="ghead"><h2>Рубежка</h2><span>89 вопросов рубежного контроля, ответ — до 3 предложений</span></div>
+      <div class="ghead"><h2>Рубежка</h2><span>РК-1 и РК-2 — 89 вопросов, ответ — до 3 предложений</span></div>
       <div class="modes">
         <button class="mode" data-go="rk" data-rkmode="cards"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="14" fill="var(--sun)"/><rect x="11" y="15" width="22" height="20" rx="4" fill="#fff" opacity=".6"/><rect x="15" y="11" width="22" height="20" rx="4" fill="#fff"/><path d="M20 18h12M20 23h8" stroke="#1d1600" stroke-width="2.6" stroke-linecap="round"/></svg><span><h3>Карточки</h3><p>Вопрос на лицевой стороне, ответ — на обороте. Переверни и оцени себя.</p><span class="badge" id="m-rk"></span></span><span class="go">→</span></button>
         <button class="mode" data-go="rk" data-rkmode="test"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="14" fill="var(--sky)"/><circle cx="16" cy="17" r="3.5" fill="#fff"/><circle cx="16" cy="31" r="3.5" fill="var(--sun)"/><path d="M24 17h11M24 31h11" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><span><h3>Тест по рубежке</h3><p>Выбери правильный ответ на вопрос из четырёх вариантов.</p></span><span class="go">→</span></button>
@@ -323,8 +328,8 @@ footer{color:var(--mute);font-size:13px;padding:0 0 32px}
 </div></div>
 <div class="toast" id="toast"></div>
 
-<script src="data.js"></script>
-<script src="rk.js"></script>
+<script src="data.js?v=2"></script>
+<script src="rk.js?v=2"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -393,7 +398,7 @@ function renderHome(){
   $("#ranks").innerHTML=LV.map((r,i)=>`<span class="rank ${i===l.i?"on":""}">${r[1]}${i?` · ${r[0]}`:""}</span>`).join("");
   const k=knownN();$("#m-t").textContent=`${k} из 100 выучено`;
   $("#m-w").textContent=S.wrong.length?`${S.wrong.length} в списке`:"пока пусто";
-  const rkk=RK.filter((_,i)=>S.rk[i]===1).length;$("#m-rk").textContent=`${rkk} из ${RK.length} знаю`;
+  const rkk=RK.filter((_,i)=>S.rk[i]===1).length;const rk1=RK.filter((_,i)=>i<RK_SPLIT&&S.rk[i]===1).length;$("#m-rk").textContent=`РК-1: ${rk1}/${RK_SPLIT} · РК-2: ${rkk-rk1}/${RK.length-RK_SPLIT}`;
   const ex=S.exams[S.exams.length-1];$("#m-e").textContent=ex?`последний: ${ex.s} баллов`:"ещё не сдавал";
 }
 $("#h-cont").addEventListener("click",()=>doNext(nextStep().a));
@@ -637,20 +642,28 @@ $("#v-exam").addEventListener("click",e=>{
 });
 
 /* ===== Рубежка ===== */
-const RKS={mode:"cards",f:"all",shuf:false,deck:null,i:0,flip:false,t:null};
+const RKS={part:"1",mode:"cards",f:"all",shuf:false,deck:null,i:0,flip:false,t:null};
 const rkSplit=a=>{const out=[];let cur="";a.split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z«0-9])/).forEach(p=>{cur+=(cur?" ":"")+p;if(!/(?:\b[А-ЯЁA-Z]|\bгг?|\bвв?|н\.э|\bруб|\bтыс|\bмлн|\bмлрд|\bст|\bок|\bдр)\.$/.test(cur)){out.push(cur);cur=""}});if(cur)out.push(cur);return out};
 const rkAnsHTML=a=>`<p class="rkans">${rkSplit(a).map((x,n)=>`<span data-n="${n+1}">${x}</span>`).join("")}</p>`;
 const rkNote=i=>RK[i][3]?"":`<div class="note">В лекциях этой темы почти нет — ответ дополнен по учебнику. Сверь с конспектом.</div>`;
-const rkKnownN=()=>RK.filter((_,i)=>S.rk[i]===1).length;
-function rkMakeDeck(){let ids=RK.map((_,i)=>i);if(RKS.f==="new")ids=ids.filter(i=>S.rk[i]!==1);if(RKS.f==="bad")ids=ids.filter(i=>S.rk[i]===0);if(RKS.shuf)ids=shuffle(ids);RKS.deck=ids;RKS.i=0;RKS.flip=false}
+const rkPartOf=i=>i<RK_SPLIT?1:2;
+const rkNum=i=>i<RK_SPLIT?i+1:i-RK_SPLIT+1;
+const rkLabel=i=>`РК-${rkPartOf(i)} · вопрос ${rkNum(i)}`;
+const rkInPart=i=>RKS.part==="all"||rkPartOf(i)===+RKS.part;
+const rkPartIds=()=>RK.map((_,i)=>i).filter(rkInPart);
+const rkKnownN=()=>rkPartIds().filter(i=>S.rk[i]===1).length;
+const rkPartName=()=>RKS.part==="all"?"РК-1 + РК-2":"РК-"+RKS.part;
+function rkParts(){const n1=RK_SPLIT,n2=RK.length-RK_SPLIT,k=f=>RK.map((_,i)=>i).filter(f).filter(i=>S.rk[i]===1).length;
+  return `<div class="parts" role="group" aria-label="Часть рубежки">${[["1","РК-1",i=>i<RK_SPLIT,n1],["2","РК-2",i=>i>=RK_SPLIT,n2],["all","Обе",()=>true,RK.length]].map(([v,t,f,n])=>`<button data-rkpart="${v}" class="${RKS.part===v?"on":""}">${t}<small>знаю ${k(f)} из ${n}</small></button>`).join("")}</div>`}
+function rkMakeDeck(){let ids=rkPartIds();if(RKS.f==="new")ids=ids.filter(i=>S.rk[i]!==1);if(RKS.f==="bad")ids=ids.filter(i=>S.rk[i]===0);if(RKS.shuf)ids=shuffle(ids);RKS.deck=ids;RKS.i=0;RKS.flip=false}
 function renderRk(){
   document.querySelectorAll("[data-rkm]").forEach(b=>{const on=b.dataset.rkm===RKS.mode;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
-  $("#rk-count").textContent=`знаю ${rkKnownN()} / ${RK.length}`;
+  $("#rk-count").textContent=`${rkPartName()}: знаю ${rkKnownN()} / ${rkPartIds().length}`;
   if(RKS.mode==="cards"){if(!RKS.deck)rkMakeDeck();rkCard()}else{if(!RKS.t)rkTestIntro();else if(RKS.t.list&&!RKS.t.over)rkQ();else rkTestIntro()}
 }
 function rkFilters(){
-  const n=RK.length,nw=RK.filter((_,i)=>S.rk[i]!==1).length,bd=RK.filter((_,i)=>S.rk[i]===0).length;
-  return `<div class="filters"><button data-rkf="all" class="${RKS.f==="all"?"on":""}">Все · ${n}</button><button data-rkf="new" class="${RKS.f==="new"?"on":""}">Не выучены · ${nw}</button><button data-rkf="bad" class="${RKS.f==="bad"?"on":""}">Не знал · ${bd}</button><button class="toggle ${RKS.shuf?"on":""}" data-rkshuf>${RKS.shuf?"Вперемешку":"По порядку"}</button></div>`;
+  const P=rkPartIds(),n=P.length,nw=P.filter(i=>S.rk[i]!==1).length,bd=P.filter(i=>S.rk[i]===0).length;
+  return rkParts()+`<div class="filters"><button data-rkf="all" class="${RKS.f==="all"?"on":""}">Все · ${n}</button><button data-rkf="new" class="${RKS.f==="new"?"on":""}">Не выучены · ${nw}</button><button data-rkf="bad" class="${RKS.f==="bad"?"on":""}">Не знал · ${bd}</button><button class="toggle ${RKS.shuf?"on":""}" data-rkshuf>${RKS.shuf?"Вперемешку":"По порядку"}</button></div>`;
 }
 function rkCard(){
   const box=$("#rk-body"),d=RKS.deck;
@@ -660,8 +673,8 @@ function rkCard(){
   const id=d[RKS.i],r=RK[id],st=S.rk[id];
   box.innerHTML=rkFilters()+`<div class="prog"><i style="width:${RKS.i/d.length*100}%"></i></div>
   <div class="fc ${RKS.flip?"on":""}" id="rk-fc" tabindex="0" role="button" aria-label="Перевернуть карточку"><div class="in">
-   <div class="face card front"><span class="tag">Вопрос ${id+1} из ${RK.length} · ${ERAS[r[2]]}${st===1?`<span class="rkst k">знал</span>`:st===0?`<span class="rkst r">не знал</span>`:""}</span><p class="q">${r[0]}</p><div class="hint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg>Ответь вслух, затем нажми, чтобы перевернуть</div></div>
-   <div class="face card back"><span class="tag">Ответ · вопрос ${id+1}</span>${rkAnsHTML(r[1])}${rkNote(id)}</div>
+   <div class="face card front"><span class="tag">${rkLabel(id)} · ${ERAS[r[2]]}${st===1?`<span class="rkst k">знал</span>`:st===0?`<span class="rkst r">не знал</span>`:""}</span><p class="q">${r[0]}</p><div class="hint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg>Ответь вслух, затем нажми, чтобы перевернуть</div></div>
+   <div class="face card back"><span class="tag">Ответ · ${rkLabel(id)}</span>${rkAnsHTML(r[1])}${rkNote(id)}</div>
   </div></div>
   <div class="row" id="rk-rate" ${RKS.flip?"":"hidden"}><button class="btn warn" data-rkv="0">Не знал</button><button class="btn ok" data-rkv="1">Знал</button></div>
   <div class="row" style="margin-top:10px"><button class="btn alt" data-rkstep="-1">← Пред.</button><button class="btn" id="rk-flipbtn">${RKS.flip?"К вопросу":"Перевернуть"}</button><button class="btn alt" data-rkstep="1">След. →</button><span class="muted" style="font-size:14px">${RKS.i+1} из ${d.length}</span></div>`;
@@ -669,20 +682,20 @@ function rkCard(){
 function rkFlip(){RKS.flip=!RKS.flip;const fc=$("#rk-fc");fc.classList.toggle("on",RKS.flip);$("#rk-rate").hidden=!RKS.flip;$("#rk-flipbtn").textContent=RKS.flip?"К вопросу":"Перевернуть"}
 function rkGo(dir){const n=RKS.deck.length;RKS.i=Math.min(n-1,Math.max(0,RKS.i+dir));RKS.flip=false;rkCard()}
 function rkMark(v){const id=RKS.deck[RKS.i];const first=v===1&&S.rk[id]!==1;S.rk[id]=v;save();if(first)addXP(5);toast(v?"Знал — отлично!":"Отмечено: повторить");RKS.i++;RKS.flip=false;
-  $("#rk-count").textContent=`знаю ${rkKnownN()} / ${RK.length}`;rkCard()}
+  $("#rk-count").textContent=`${rkPartName()}: знаю ${rkKnownN()} / ${rkPartIds().length}`;rkCard()}
 /* тест */
 function rkTestIntro(){
-  RKS.t={};const nw=RK.filter((_,i)=>S.rk[i]!==1).length;
-  $("#rk-body").innerHTML=`<div class="card"><p class="q" style="margin-bottom:6px">Тест по вопросам рубежки</p><p class="muted" style="margin:0 0 14px">10 вопросов. К каждому — 4 ответа из лекций, верный только один. За верный ответ +10 опыта, вопрос отмечается как выученный.</p>
+  RKS.t={};const nw=rkPartIds().filter(i=>S.rk[i]!==1).length;
+  $("#rk-body").innerHTML=rkParts()+`<div class="card"><p class="q" style="margin-bottom:6px">Тест: ${rkPartName()}</p><p class="muted" style="margin:0 0 14px">10 вопросов. К каждому — 4 ответа из лекций, верный только один. За верный ответ +10 опыта, вопрос отмечается как выученный.</p>
   <div class="row"><button class="btn sun" data-rkstart="all">10 случайных вопросов</button><button class="btn alt" data-rkstart="new" ${nw?"":"disabled"}>Только невыученные · ${nw}</button></div></div>`;
 }
-function rkStart(kind){let ids=RK.map((_,i)=>i);if(kind==="new")ids=ids.filter(i=>S.rk[i]!==1);RKS.t={list:shuffle(ids).slice(0,10),i:0,ok:0,xp:0,done:false};rkQ()}
+function rkStart(kind){let ids=rkPartIds();if(kind==="new")ids=ids.filter(i=>S.rk[i]!==1);RKS.t={list:shuffle(ids).slice(0,10),i:0,ok:0,xp:0,done:false};rkQ()}
 function rkQ(){
   const T=RKS.t,id=T.list[T.i],r=RK[id];
   if(!T.opts||T.cur!==T.i){const same=shuffle(RK.map((_,i)=>i).filter(i=>i!==id&&RK[i][2]===r[2]&&RK[i][1]!==r[1]));const other=shuffle(RK.map((_,i)=>i).filter(i=>i!==id&&RK[i][2]!==r[2]));
     T.opts=shuffle([id,...same.concat(other).slice(0,3)]);T.cur=T.i;T.done=false}
   $("#rk-body").innerHTML=`<div class="prog"><i style="width:${T.i/T.list.length*100}%"></i></div>
-  <div class="card"><span class="tag">Вопрос ${T.i+1} из ${T.list.length} · ${ERAS[r[2]]}</span><p class="q">${r[0]}</p>
+  <div class="card"><span class="tag">${T.i+1} из ${T.list.length} · ${rkLabel(id)}</span><p class="q">${r[0]}</p>
   <div class="opts long">${T.opts.map((o,k)=>`<button class="opt" data-rka="${k}"><span class="k">${k+1}</span><span>${RK[o][1]}</span></button>`).join("")}</div>
   <div class="fb" id="rk-fb"></div><div class="row" style="margin-top:14px"><button class="btn" id="rk-next" disabled>Дальше →</button><span class="muted" style="font-size:14px">верно: ${T.ok}</span></div></div>`;
 }
@@ -691,13 +704,14 @@ function rkAnswer(k){const T=RKS.t;if(T.done)return;T.done=true;const id=T.list[
   if(right){T.ok++;T.xp+=10;S.rk[id]=1}else S.rk[id]=0;save();
   const fb=$("#rk-fb");fb.className="fb on "+(right?"good":"no");fb.innerHTML=right?"<b>Верно! +10 опыта.</b>":`<b>Неверно.</b> Правильный ответ выделен зелёным — перечитай его.${rkNote(id)}`;
   const nb=$("#rk-next");nb.disabled=false;nb.textContent=T.i===T.list.length-1?"Итоги":"Дальше →";nb.focus({preventScroll:true});
-  $("#rk-count").textContent=`знаю ${rkKnownN()} / ${RK.length}`}
+  $("#rk-count").textContent=`${rkPartName()}: знаю ${rkKnownN()} / ${rkPartIds().length}`}
 function rkNextQ(){const T=RKS.t;if(!T.done)return;if(T.i===T.list.length-1){T.over=true;addXP(T.xp);const n=T.list.length;
-  $("#rk-body").innerHTML=`<div class="card result"><span class="tag">Тест по рубежке</span><div class="big">${T.ok} / ${n}</div><p>${T.ok>=9?"Отлично! Рубежка тебе по силам.":T.ok>=7?"Хорошо! Повтори карточки с ошибками.":"Стоит пройти карточки ещё раз."}</p><p>Получено опыта: <b>${T.xp}</b></p>
+  $("#rk-body").innerHTML=`<div class="card result"><span class="tag">Тест: ${rkPartName()}</span><div class="big">${T.ok} / ${n}</div><p>${T.ok>=9?"Отлично! Рубежка тебе по силам.":T.ok>=7?"Хорошо! Повтори карточки с ошибками.":"Стоит пройти карточки ещё раз."}</p><p>Получено опыта: <b>${T.xp}</b></p>
   <div class="row" style="justify-content:center"><button class="btn sun" data-rkstart="all">Ещё тест</button><button class="btn warn" data-rkf="bad">Карточки «Не знал»</button><button class="btn alt" data-go="home">На главную</button></div></div>`;return}
   T.i++;rkQ()}
 $("#v-rk").addEventListener("click",e=>{
   const m=e.target.closest("[data-rkm]");if(m){RKS.mode=m.dataset.rkm;RKS.t=null;renderRk();return}
+  const pt=e.target.closest("[data-rkpart]");if(pt){RKS.part=pt.dataset.rkpart;rkMakeDeck();if(RKS.mode==="test")RKS.t=null;renderRk();return}
   const f=e.target.closest("[data-rkf]");if(f){RKS.mode="cards";RKS.f=f.dataset.rkf;rkMakeDeck();renderRk();return}
   if(e.target.closest("[data-rkshuf]")){RKS.shuf=!RKS.shuf;rkMakeDeck();rkCard();return}
   if(e.target.closest("[data-rkagain]")){rkMakeDeck();rkCard();return}
@@ -719,7 +733,7 @@ const SLIDES=[
  {k:"Шаг 2 · Закреплять",h:"Викторина и хронология",pic:icon("#ffffff",`<circle cx="48" cy="48" r="28" fill="#f5b400"/><path d="M40 42a8 8 0 1 1 11 7.5c-2 .8-3 2.2-3 4V56M48 63v1" stroke="#1d1600" stroke-width="5" fill="none" stroke-linecap="round"/>`),
   t:`<ul><li><b>Викторина:</b> 10 вопросов, 3 жизни. Три верных подряд — очки ×2, шесть — ×3. После каждого ответа есть пояснение.</li><li><b>Хронология:</b> выбери год события или расставь 4 события по порядку.</li><li><b>Работа над ошибками:</b> все неверные ответы попадают туда автоматически.</li></ul>`},
  {k:"Шаг 3 · Проверять",h:"Рубежка, пробный экзамен и путь по эпохам",pic:icon("#ffffff",`<circle cx="48" cy="52" r="24" fill="none" stroke="#1b8a4c" stroke-width="6"/><path d="M48 52V38M40 18h16" stroke="#1b8a4c" stroke-width="6" stroke-linecap="round"/>`),
-  t:`<ul><li><b>Пробный экзамен:</b> 3 вопроса, 20 минут, самооценка и оценка по шкале вуза.</li><li><b>Путь по эпохам:</b> 8 станций на картинке — от древности до независимого Казахстана. Станция становится золотой, когда тема освоена на 80%.</li><li><b>Рубежка:</b> 89 вопросов рубежного контроля — карточки с коротким ответом (до 3 предложений) и тест с выбором ответа.</li><li>На главной всегда есть подсказка, что делать дальше. Совет: 10–15 билетов в день и раунд викторины.</li></ul>`}
+  t:`<ul><li><b>Пробный экзамен:</b> 3 вопроса, 20 минут, самооценка и оценка по шкале вуза.</li><li><b>Путь по эпохам:</b> 8 станций на картинке — от древности до независимого Казахстана. Станция становится золотой, когда тема освоена на 80%.</li><li><b>Рубежка:</b> вопросы РК-1 (67) и РК-2 (22) — карточки с коротким ответом (до 3 предложений) и тест с выбором ответа.</li><li>На главной всегда есть подсказка, что делать дальше. Совет: 10–15 билетов в день и раунд викторины.</li></ul>`}
 ];
 let IN=0;
 function openIntro(i){IN=i;renderIntro();$("#intro").classList.add("on");$("#in-next").focus()}
