@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ұлы Дала — подготовка к экзамену по истории Казахстана</title>
-<meta name="claude:search" content="Обучающая игра для подготовки к экзамену по истории Казахстана: 100 экзаменационных билетов с планами ответов, викторина, хронология и пробный экзамен с таймером. Перед началом показывается пошаговая инструкция, на главном экране — план на сегодня и путь по восьми эпохам со званиями от шәкірта до хана. Оформление в цветах степи: бирюзовое небо, золотое солнце, юрта и беркут.">
+<meta name="claude:search" content="Обучающая игра для подготовки к экзамену по истории Казахстана: 100 экзаменационных билетов с планами ответов, режим «Рубежка» — 89 карточек и тестов с короткими ответами по лекциям, викторина, хронология и пробный экзамен с таймером. Перед началом показывается пошаговая инструкция, на главном экране — план на сегодня и путь по восьми эпохам со званиями от шәкірта до хана. Оформление в цветах степи: бирюзовое небо, золотое солнце, юрта и беркут.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
@@ -171,6 +171,30 @@ input[type=search]{font:inherit;font-size:16px;width:100%;border:2px solid var(-
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(30px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:30}
 .toast.on{opacity:1;transform:translateX(-50%)}
 footer{color:var(--mute);font-size:13px;padding:0 0 32px}
+/* rubezhka */
+.rktabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border-radius:16px;padding:5px;margin-bottom:14px}
+.rktabs button{border:0;background:none;border-radius:12px;min-height:44px;font-weight:700}
+.rktabs button.on{background:var(--sky);color:#fff;box-shadow:var(--sh)}
+[hidden]{display:none!important}
+.fc{display:grid;perspective:1400px;cursor:pointer;margin-bottom:12px;outline:none}
+.fc .in{display:grid;transition:transform .55s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.fc.on .in{transform:rotateY(180deg)}
+.fc .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;min-height:250px;display:flex;flex-direction:column}
+.fc .back{transform:rotateY(180deg);border-color:var(--sky2)}
+.fc:focus-visible .face{outline:3px solid var(--sun);outline-offset:2px}
+.fc .q{margin-bottom:auto}
+.fc .hint{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin-top:16px}
+.rkans{font-size:17px;line-height:1.6;margin:0}
+.rkans span{display:block;padding:6px 0 6px 26px;position:relative}
+.rkans span::before{content:attr(data-n);position:absolute;left:0;top:8px;width:19px;height:19px;border-radius:50%;background:var(--sun);color:#1d1600;font-size:12px;font-weight:700;display:grid;place-items:center}
+.note{margin-top:12px;font-size:13px;color:var(--warn);background:var(--warnbg);border-radius:10px;padding:6px 10px}
+.rkst{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;margin-left:6px}
+.rkst.k{background:var(--okbg);color:var(--ok)}.rkst.r{background:var(--warnbg);color:var(--warn)}
+.opts.long{grid-template-columns:1fr}
+.opts.long .opt{font-size:15px;line-height:1.5;align-items:flex-start;padding:12px 14px}
+.opts.long .opt .k{margin-top:2px}
+.toggle{border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:42px;font-weight:600;font-size:14px}
+.toggle.on{border-color:var(--sun);background:var(--sunbg);color:var(--sunk)}
 @media (max-width:520px){#h-cont{display:none}.topbtns{position:absolute;top:18px;right:16px;margin:0}.hbtn.ghost{padding:6px 12px;min-height:38px;font-size:14px;background:rgba(0,0,0,.18)}.hero h1{font-size:28px}.hero p{font-size:14px;max-width:none;padding-right:4px}
 .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.stat{padding:8px 10px}.stat .l{font-size:12px;line-height:1.25;min-height:2.5em}.stat .v{font-size:17px}.stat .v small{display:none}
 .mode{grid-template-columns:44px minmax(0,1fr)}.mode .go{display:none}.next{grid-template-columns:minmax(0,1fr)}.next .ic{display:none}}
@@ -211,6 +235,14 @@ footer{color:var(--mute);font-size:13px;padding:0 0 32px}
 <main class="wrap">
   <section class="view on" id="v-home">
     <div class="next" id="next"></div>
+
+    <div class="group">
+      <div class="ghead"><h2>Рубежка</h2><span>89 вопросов рубежного контроля, ответ — до 3 предложений</span></div>
+      <div class="modes">
+        <button class="mode" data-go="rk" data-rkmode="cards"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="14" fill="var(--sun)"/><rect x="11" y="15" width="22" height="20" rx="4" fill="#fff" opacity=".6"/><rect x="15" y="11" width="22" height="20" rx="4" fill="#fff"/><path d="M20 18h12M20 23h8" stroke="#1d1600" stroke-width="2.6" stroke-linecap="round"/></svg><span><h3>Карточки</h3><p>Вопрос на лицевой стороне, ответ — на обороте. Переверни и оцени себя.</p><span class="badge" id="m-rk"></span></span><span class="go">→</span></button>
+        <button class="mode" data-go="rk" data-rkmode="test"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="14" fill="var(--sky)"/><circle cx="16" cy="17" r="3.5" fill="#fff"/><circle cx="16" cy="31" r="3.5" fill="var(--sun)"/><path d="M24 17h11M24 31h11" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><span><h3>Тест по рубежке</h3><p>Выбери правильный ответ на вопрос из четырёх вариантов.</p></span><span class="go">→</span></button>
+      </div>
+    </div>
 
     <div class="group">
       <div class="ghead"><h2>Учить</h2><span>Сначала разбери билеты</span></div>
@@ -265,6 +297,13 @@ footer{color:var(--mute);font-size:13px;padding:0 0 32px}
     <div id="ch-body"></div>
   </section>
 
+  <section class="view" id="v-rk">
+    <div class="bar-top"><button class="back" data-go="home">← Главная</button><h2>Рубежка</h2><span class="pill" id="rk-count"></span></div>
+    <div class="help" data-help="rk"><span><b>Карточки:</b> прочитай вопрос и ответь вслух, потом нажми на карточку (или пробел) — она перевернётся. Отметь «Знал» или «Не знал». <b>Тест:</b> выбери верный ответ из четырёх, клавиши 1–4.</span><button class="x" aria-label="Скрыть подсказку">×</button></div>
+    <div class="rktabs" role="tablist"><button data-rkm="cards" role="tab">Карточки</button><button data-rkm="test" role="tab">Тест</button></div>
+    <div id="rk-body"></div>
+  </section>
+
   <section class="view" id="v-exam">
     <div class="bar-top"><button class="back" data-go="home">← Главная</button><h2>Пробный экзамен</h2><span class="timer" id="ex-t"></span></div>
     <div id="ex-body"></div>
@@ -285,6 +324,7 @@ footer{color:var(--mute);font-size:13px;padding:0 0 32px}
 <div class="toast" id="toast"></div>
 
 <script src="data.js"></script>
+<script src="rk.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -292,7 +332,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const KEY="ulydala-v1";
 let S={xp:0,best:0,known:{},right:{},wrong:[],exams:[],intro:0,hid:{}};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
-if(!S.hid)S.hid={};
+if(!S.hid)S.hid={};if(!S.rk)S.rk={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const LV=[[0,"Шәкірт"],[150,"Жігіт"],[400,"Батыр"],[800,"Би"],[1400,"Хан"],[2200,"Ұлы хан"]];
 const tkLabel=i=>i<50?"РК1·"+(i+1):"РК2·"+(i-49);
@@ -353,6 +393,7 @@ function renderHome(){
   $("#ranks").innerHTML=LV.map((r,i)=>`<span class="rank ${i===l.i?"on":""}">${r[1]}${i?` · ${r[0]}`:""}</span>`).join("");
   const k=knownN();$("#m-t").textContent=`${k} из 100 выучено`;
   $("#m-w").textContent=S.wrong.length?`${S.wrong.length} в списке`:"пока пусто";
+  const rkk=RK.filter((_,i)=>S.rk[i]===1).length;$("#m-rk").textContent=`${rkk} из ${RK.length} знаю`;
   const ex=S.exams[S.exams.length-1];$("#m-e").textContent=ex?`последний: ${ex.s} баллов`:"ещё не сдавал";
 }
 $("#h-cont").addEventListener("click",()=>doNext(nextStep().a));
@@ -366,7 +407,7 @@ $("#v-home").addEventListener("click",e=>{
 document.querySelectorAll("[data-help]").forEach(h=>{if(S.hid[h.dataset.help])h.hidden=true;h.querySelector(".x").addEventListener("click",()=>{h.hidden=true;S.hid[h.dataset.help]=1;save()})});
 
 /* routing */
-const views=["home","tickets","quiz","chrono","exam"];
+const views=["home","tickets","quiz","chrono","exam","rk"];
 let examTimer=null;
 function go(v){const h=v==="home"?"":v;if(location.hash.slice(1)!==h)location.hash=h;else show(v)}
 function show(v){
@@ -380,9 +421,10 @@ function show(v){
   if(v==="quiz"&&!QZ.active)quizPick();
   if(v==="chrono")startChrono();
   if(v==="exam")examIntro();
+  if(v==="rk")renderRk();
   if(v!=="home")window.scrollTo({top:document.querySelector("main").offsetTop-8,behavior:"instant"});
 }
-document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){e.preventDefault();if(b.dataset.go==="quiz")QZ.active=false;go(b.dataset.go)}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){e.preventDefault();if(b.dataset.rkmode){RKS.mode=b.dataset.rkmode;RKS.deck=null;RKS.t=null}if(b.dataset.go==="quiz")QZ.active=false;go(b.dataset.go)}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1)||"home";if(h==="quiz"&&!QZ.keep)QZ.active=false;QZ.keep=false;show(h)});
 
 /* ===== Tickets ===== */
@@ -493,6 +535,18 @@ $("#v-quiz").addEventListener("click",e=>{const o=e.target.closest("[data-o]");i
   if(e.target.id==="qz-again"){const ids=QZ.mist?S.wrong.slice():QUIZ.map((q,i)=>i).filter(i=>QZ.title==="Викторина"||ERAS[QUIZ[i][0]]===QZ.title);startQuiz(ids,QZ.title)}});
 document.addEventListener("keydown",e=>{
   if($("#intro").classList.contains("on")){if(e.key==="Escape")closeIntro();if(e.key==="ArrowRight")$("#in-next").click();if(e.key==="ArrowLeft")$("#in-prev").click();return}
+  if($("#v-rk").classList.contains("on")&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+    if(RKS.mode==="cards"&&RKS.deck&&RKS.deck.length&&RKS.i<RKS.deck.length){
+      if(e.key===" "||(e.key==="Enter"&&document.activeElement.id==="rk-fc")){e.preventDefault();rkFlip()}
+      if(e.key==="ArrowRight")rkGo(1);if(e.key==="ArrowLeft")rkGo(-1);
+      if(RKS.flip&&e.key==="1")rkMark(0);if(RKS.flip&&e.key==="2")rkMark(1);
+    }
+    if(RKS.mode==="test"&&RKS.t&&RKS.t.list&&$("#rk-body .opt")){
+      if(["1","2","3","4"].includes(e.key))rkAnswer(+e.key-1);
+      if(e.key==="Enter"&&RKS.t.done){e.preventDefault();rkNextQ()}
+    }
+    return;
+  }
   if($("#v-quiz").classList.contains("on")&&QZ.active&&QZ.list&&$(".opt")){
     if(["1","2","3","4"].includes(e.key))answer(+e.key-1);
     if(e.key==="Enter"&&QZ.done){e.preventDefault();nextQ()}
@@ -582,6 +636,79 @@ $("#v-exam").addEventListener("click",e=>{
     const left=EX.score.filter(x=>x===null).length;$("#ex-fin").disabled=left>0;$("#ex-left").textContent=left?`Осталось оценить: ${left}`:"Всё оценено"}
 });
 
+/* ===== Рубежка ===== */
+const RKS={mode:"cards",f:"all",shuf:false,deck:null,i:0,flip:false,t:null};
+const rkSplit=a=>{const out=[];let cur="";a.split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z«0-9])/).forEach(p=>{cur+=(cur?" ":"")+p;if(!/(?:\b[А-ЯЁA-Z]|\bгг?|\bвв?|н\.э|\bруб|\bтыс|\bмлн|\bмлрд|\bст|\bок|\bдр)\.$/.test(cur)){out.push(cur);cur=""}});if(cur)out.push(cur);return out};
+const rkAnsHTML=a=>`<p class="rkans">${rkSplit(a).map((x,n)=>`<span data-n="${n+1}">${x}</span>`).join("")}</p>`;
+const rkNote=i=>RK[i][3]?"":`<div class="note">В лекциях этой темы почти нет — ответ дополнен по учебнику. Сверь с конспектом.</div>`;
+const rkKnownN=()=>RK.filter((_,i)=>S.rk[i]===1).length;
+function rkMakeDeck(){let ids=RK.map((_,i)=>i);if(RKS.f==="new")ids=ids.filter(i=>S.rk[i]!==1);if(RKS.f==="bad")ids=ids.filter(i=>S.rk[i]===0);if(RKS.shuf)ids=shuffle(ids);RKS.deck=ids;RKS.i=0;RKS.flip=false}
+function renderRk(){
+  document.querySelectorAll("[data-rkm]").forEach(b=>{const on=b.dataset.rkm===RKS.mode;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+  $("#rk-count").textContent=`знаю ${rkKnownN()} / ${RK.length}`;
+  if(RKS.mode==="cards"){if(!RKS.deck)rkMakeDeck();rkCard()}else{if(!RKS.t)rkTestIntro();else if(RKS.t.list&&!RKS.t.over)rkQ();else rkTestIntro()}
+}
+function rkFilters(){
+  const n=RK.length,nw=RK.filter((_,i)=>S.rk[i]!==1).length,bd=RK.filter((_,i)=>S.rk[i]===0).length;
+  return `<div class="filters"><button data-rkf="all" class="${RKS.f==="all"?"on":""}">Все · ${n}</button><button data-rkf="new" class="${RKS.f==="new"?"on":""}">Не выучены · ${nw}</button><button data-rkf="bad" class="${RKS.f==="bad"?"on":""}">Не знал · ${bd}</button><button class="toggle ${RKS.shuf?"on":""}" data-rkshuf>${RKS.shuf?"Вперемешку":"По порядку"}</button></div>`;
+}
+function rkCard(){
+  const box=$("#rk-body"),d=RKS.deck;
+  if(!d.length){box.innerHTML=rkFilters()+`<div class="card result"><p class="q">${RKS.f==="bad"?"Карточек с ответом «Не знал» нет":"Все карточки выучены!"}</p><p>Выбери другой набор или проверь себя в тесте.</p><div class="row" style="justify-content:center"><button class="btn sun" data-rkm="test">Пройти тест</button></div></div>`;return}
+  if(RKS.i>=d.length){const k=d.filter(i=>S.rk[i]===1).length;
+    box.innerHTML=rkFilters()+`<div class="card result"><span class="tag">Колода пройдена</span><div class="big">${k} / ${d.length}</div><p>Столько карточек из этой колоды ты знаешь.</p><div class="row" style="justify-content:center"><button class="btn sun" data-rkagain>Ещё раз</button>${d.some(i=>S.rk[i]===0)?`<button class="btn warn" data-rkf="bad">Повторить «Не знал»</button>`:""}<button class="btn alt" data-rkm="test">Тест</button></div></div>`;return}
+  const id=d[RKS.i],r=RK[id],st=S.rk[id];
+  box.innerHTML=rkFilters()+`<div class="prog"><i style="width:${RKS.i/d.length*100}%"></i></div>
+  <div class="fc ${RKS.flip?"on":""}" id="rk-fc" tabindex="0" role="button" aria-label="Перевернуть карточку"><div class="in">
+   <div class="face card front"><span class="tag">Вопрос ${id+1} из ${RK.length} · ${ERAS[r[2]]}${st===1?`<span class="rkst k">знал</span>`:st===0?`<span class="rkst r">не знал</span>`:""}</span><p class="q">${r[0]}</p><div class="hint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg>Ответь вслух, затем нажми, чтобы перевернуть</div></div>
+   <div class="face card back"><span class="tag">Ответ · вопрос ${id+1}</span>${rkAnsHTML(r[1])}${rkNote(id)}</div>
+  </div></div>
+  <div class="row" id="rk-rate" ${RKS.flip?"":"hidden"}><button class="btn warn" data-rkv="0">Не знал</button><button class="btn ok" data-rkv="1">Знал</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn alt" data-rkstep="-1">← Пред.</button><button class="btn" id="rk-flipbtn">${RKS.flip?"К вопросу":"Перевернуть"}</button><button class="btn alt" data-rkstep="1">След. →</button><span class="muted" style="font-size:14px">${RKS.i+1} из ${d.length}</span></div>`;
+}
+function rkFlip(){RKS.flip=!RKS.flip;const fc=$("#rk-fc");fc.classList.toggle("on",RKS.flip);$("#rk-rate").hidden=!RKS.flip;$("#rk-flipbtn").textContent=RKS.flip?"К вопросу":"Перевернуть"}
+function rkGo(dir){const n=RKS.deck.length;RKS.i=Math.min(n-1,Math.max(0,RKS.i+dir));RKS.flip=false;rkCard()}
+function rkMark(v){const id=RKS.deck[RKS.i];const first=v===1&&S.rk[id]!==1;S.rk[id]=v;save();if(first)addXP(5);toast(v?"Знал — отлично!":"Отмечено: повторить");RKS.i++;RKS.flip=false;
+  $("#rk-count").textContent=`знаю ${rkKnownN()} / ${RK.length}`;rkCard()}
+/* тест */
+function rkTestIntro(){
+  RKS.t={};const nw=RK.filter((_,i)=>S.rk[i]!==1).length;
+  $("#rk-body").innerHTML=`<div class="card"><p class="q" style="margin-bottom:6px">Тест по вопросам рубежки</p><p class="muted" style="margin:0 0 14px">10 вопросов. К каждому — 4 ответа из лекций, верный только один. За верный ответ +10 опыта, вопрос отмечается как выученный.</p>
+  <div class="row"><button class="btn sun" data-rkstart="all">10 случайных вопросов</button><button class="btn alt" data-rkstart="new" ${nw?"":"disabled"}>Только невыученные · ${nw}</button></div></div>`;
+}
+function rkStart(kind){let ids=RK.map((_,i)=>i);if(kind==="new")ids=ids.filter(i=>S.rk[i]!==1);RKS.t={list:shuffle(ids).slice(0,10),i:0,ok:0,xp:0,done:false};rkQ()}
+function rkQ(){
+  const T=RKS.t,id=T.list[T.i],r=RK[id];
+  if(!T.opts||T.cur!==T.i){const same=shuffle(RK.map((_,i)=>i).filter(i=>i!==id&&RK[i][2]===r[2]&&RK[i][1]!==r[1]));const other=shuffle(RK.map((_,i)=>i).filter(i=>i!==id&&RK[i][2]!==r[2]));
+    T.opts=shuffle([id,...same.concat(other).slice(0,3)]);T.cur=T.i;T.done=false}
+  $("#rk-body").innerHTML=`<div class="prog"><i style="width:${T.i/T.list.length*100}%"></i></div>
+  <div class="card"><span class="tag">Вопрос ${T.i+1} из ${T.list.length} · ${ERAS[r[2]]}</span><p class="q">${r[0]}</p>
+  <div class="opts long">${T.opts.map((o,k)=>`<button class="opt" data-rka="${k}"><span class="k">${k+1}</span><span>${RK[o][1]}</span></button>`).join("")}</div>
+  <div class="fb" id="rk-fb"></div><div class="row" style="margin-top:14px"><button class="btn" id="rk-next" disabled>Дальше →</button><span class="muted" style="font-size:14px">верно: ${T.ok}</span></div></div>`;
+}
+function rkAnswer(k){const T=RKS.t;if(T.done)return;T.done=true;const id=T.list[T.i],right=T.opts[k]===id;
+  document.querySelectorAll("[data-rka]").forEach((b,j)=>{b.disabled=true;if(T.opts[j]===id)b.classList.add("right");else if(j===k)b.classList.add("wrong")});
+  if(right){T.ok++;T.xp+=10;S.rk[id]=1}else S.rk[id]=0;save();
+  const fb=$("#rk-fb");fb.className="fb on "+(right?"good":"no");fb.innerHTML=right?"<b>Верно! +10 опыта.</b>":`<b>Неверно.</b> Правильный ответ выделен зелёным — перечитай его.${rkNote(id)}`;
+  const nb=$("#rk-next");nb.disabled=false;nb.textContent=T.i===T.list.length-1?"Итоги":"Дальше →";nb.focus({preventScroll:true});
+  $("#rk-count").textContent=`знаю ${rkKnownN()} / ${RK.length}`}
+function rkNextQ(){const T=RKS.t;if(!T.done)return;if(T.i===T.list.length-1){T.over=true;addXP(T.xp);const n=T.list.length;
+  $("#rk-body").innerHTML=`<div class="card result"><span class="tag">Тест по рубежке</span><div class="big">${T.ok} / ${n}</div><p>${T.ok>=9?"Отлично! Рубежка тебе по силам.":T.ok>=7?"Хорошо! Повтори карточки с ошибками.":"Стоит пройти карточки ещё раз."}</p><p>Получено опыта: <b>${T.xp}</b></p>
+  <div class="row" style="justify-content:center"><button class="btn sun" data-rkstart="all">Ещё тест</button><button class="btn warn" data-rkf="bad">Карточки «Не знал»</button><button class="btn alt" data-go="home">На главную</button></div></div>`;return}
+  T.i++;rkQ()}
+$("#v-rk").addEventListener("click",e=>{
+  const m=e.target.closest("[data-rkm]");if(m){RKS.mode=m.dataset.rkm;RKS.t=null;renderRk();return}
+  const f=e.target.closest("[data-rkf]");if(f){RKS.mode="cards";RKS.f=f.dataset.rkf;rkMakeDeck();renderRk();return}
+  if(e.target.closest("[data-rkshuf]")){RKS.shuf=!RKS.shuf;rkMakeDeck();rkCard();return}
+  if(e.target.closest("[data-rkagain]")){rkMakeDeck();rkCard();return}
+  if(e.target.closest("#rk-fc")||e.target.id==="rk-flipbtn"){rkFlip();return}
+  const v=e.target.closest("[data-rkv]");if(v){rkMark(+v.dataset.rkv);return}
+  const st=e.target.closest("[data-rkstep]");if(st){rkGo(+st.dataset.rkstep);return}
+  const s=e.target.closest("[data-rkstart]");if(s){rkStart(s.dataset.rkstart);return}
+  const a=e.target.closest("[data-rka]");if(a){rkAnswer(+a.dataset.rka);return}
+  if(e.target.id==="rk-next")rkNextQ();
+});
+
 /* ===== Intro ===== */
 const icon=(bg,inner)=>`<svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="46" fill="${bg}"/>${inner}</svg>`;
 const SLIDES=[
@@ -591,8 +718,8 @@ const SLIDES=[
   t:`<ul><li>Открой билет и сначала попробуй ответить вслух своими словами.</li><li>Нажми «Показать план ответа» — там главные даты, имена и выводы.</li><li>Отметь «Знаю» (номер станет зелёным) или «Повторить позже» (оранжевым).</li><li>Похожие вопросы помечены: один ответ подходит к нескольким билетам.</li></ul>`},
  {k:"Шаг 2 · Закреплять",h:"Викторина и хронология",pic:icon("#ffffff",`<circle cx="48" cy="48" r="28" fill="#f5b400"/><path d="M40 42a8 8 0 1 1 11 7.5c-2 .8-3 2.2-3 4V56M48 63v1" stroke="#1d1600" stroke-width="5" fill="none" stroke-linecap="round"/>`),
   t:`<ul><li><b>Викторина:</b> 10 вопросов, 3 жизни. Три верных подряд — очки ×2, шесть — ×3. После каждого ответа есть пояснение.</li><li><b>Хронология:</b> выбери год события или расставь 4 события по порядку.</li><li><b>Работа над ошибками:</b> все неверные ответы попадают туда автоматически.</li></ul>`},
- {k:"Шаг 3 · Проверять",h:"Пробный экзамен и путь по эпохам",pic:icon("#ffffff",`<circle cx="48" cy="52" r="24" fill="none" stroke="#1b8a4c" stroke-width="6"/><path d="M48 52V38M40 18h16" stroke="#1b8a4c" stroke-width="6" stroke-linecap="round"/>`),
-  t:`<ul><li><b>Пробный экзамен:</b> 3 вопроса, 20 минут, самооценка и оценка по шкале вуза.</li><li><b>Путь по эпохам:</b> 8 станций на картинке — от древности до независимого Казахстана. Станция становится золотой, когда тема освоена на 80%.</li><li>На главной всегда есть подсказка, что делать дальше. Совет: 10–15 билетов в день и раунд викторины.</li></ul>`}
+ {k:"Шаг 3 · Проверять",h:"Рубежка, пробный экзамен и путь по эпохам",pic:icon("#ffffff",`<circle cx="48" cy="52" r="24" fill="none" stroke="#1b8a4c" stroke-width="6"/><path d="M48 52V38M40 18h16" stroke="#1b8a4c" stroke-width="6" stroke-linecap="round"/>`),
+  t:`<ul><li><b>Пробный экзамен:</b> 3 вопроса, 20 минут, самооценка и оценка по шкале вуза.</li><li><b>Путь по эпохам:</b> 8 станций на картинке — от древности до независимого Казахстана. Станция становится золотой, когда тема освоена на 80%.</li><li><b>Рубежка:</b> 89 вопросов рубежного контроля — карточки с коротким ответом (до 3 предложений) и тест с выбором ответа.</li><li>На главной всегда есть подсказка, что делать дальше. Совет: 10–15 билетов в день и раунд викторины.</li></ul>`}
 ];
 let IN=0;
 function openIntro(i){IN=i;renderIntro();$("#intro").classList.add("on");$("#in-next").focus()}
